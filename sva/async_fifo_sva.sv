@@ -28,8 +28,8 @@ module async_fifo_sva #(
   // Internal DUT signals
   input logic [$clog2(DEPTH):0]  wptr,       // Gray write pointer
   input logic [$clog2(DEPTH):0]  rptr,       // Gray read pointer
-  input logic [$clog2(DEPTH):0]  wq2_rptr,   // read pointer synced to wclk
-  input logic [$clog2(DEPTH):0]  rq2_wptr    // write pointer synced to rclk
+  input logic [$clog2(DEPTH):0]  rptr_sync,  // read pointer synced to wclk
+  input logic [$clog2(DEPTH):0]  wptr_sync   // write pointer synced to rclk
 );
 
   localparam int AW = $clog2(DEPTH);
@@ -176,6 +176,6 @@ bind async_fifo async_fifo_sva #(
   .rd_data   (rd_data),
   .wptr      (wptr),
   .rptr      (rptr),
-  .wq2_rptr  (wq2_rptr),
-  .rq2_wptr  (rq2_wptr)
+  .rptr_sync (rptr_sync),
+  .wptr_sync (wptr_sync)
 );

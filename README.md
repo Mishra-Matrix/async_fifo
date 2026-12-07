@@ -30,9 +30,9 @@ coverage and 22 SVA properties attached through `bind`.
          └──────┬────────┘           └───────────┘           └───────┬───────┘
                 │ wptr (Gray)                                rptr (Gray) │
                 │          ┌──────────────────────┐                     │
-                └─────────►│ sync_2ff (into rclk) │── rq2_wptr ────────►│
+                └─────────►│ sync_2ff (into rclk) │── wptr_sync ───────►│
                            └──────────────────────┘                     │
-                ◄── wq2_rptr ┌──────────────────────┐                   │
+                ◄─ rptr_sync ┌──────────────────────┐                   │
                              │ sync_2ff (into wclk) │◄──────────────────┘
                              └──────────────────────┘
 ```

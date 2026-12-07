@@ -16,7 +16,7 @@ module rptr_empty #(
   input  logic          rclk,
   input  logic          rrst_n,
   input  logic          rinc,                   // read request
-  input  logic [AW:0]   rq2_wptr,               // Gray write pointer, synced to rclk
+  input  logic [AW:0]   wptr_sync,              // Gray write pointer, synced to rclk
   output logic          rempty,
   output logic [AW-1:0] raddr,                  // memory read address
   output logic [AW:0]   rptr,                   // Gray read pointer (to write domain)
@@ -38,7 +38,7 @@ module rptr_empty #(
   assign rgray_next  = (rbin_next >> 1) ^ rbin_next;
 
   // Empty: reader has caught up with the (synchronized) writer
-  assign rempty_next = (rgray_next == rq2_wptr);
+  assign rempty_next = (rgray_next == wptr_sync);
 
   always_ff @(posedge rclk or negedge rrst_n) begin
     if (!rrst_n) begin
@@ -53,6 +53,6 @@ module rptr_empty #(
   end
 
   assign raddr  = rbin[AW-1:0];
-  assign rcount = gray2bin(rq2_wptr) - rbin;
+  assign rcount = gray2bin(wptr_sync) - rbin;
 
 endmodule

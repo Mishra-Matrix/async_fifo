@@ -17,7 +17,7 @@ module wptr_full #(
   input  logic          wclk,
   input  logic          wrst_n,
   input  logic          winc,                   // write request
-  input  logic [AW:0]   wq2_rptr,               // Gray read pointer, synced to wclk
+  input  logic [AW:0]   rptr_sync,              // Gray read pointer, synced to wclk
   output logic          wfull,
   output logic [AW-1:0] waddr,                  // memory write address
   output logic [AW:0]   wptr,                   // Gray write pointer (to read domain)
@@ -39,7 +39,7 @@ module wptr_full #(
   assign wgray_next = (wbin_next >> 1) ^ wbin_next;
 
   // Full: wrapped one more time than the reader (MSB and MSB-1 differ in Gray)
-  assign wfull_next = (wgray_next == {~wq2_rptr[AW:AW-1], wq2_rptr[AW-2:0]});
+  assign wfull_next = (wgray_next == {~rptr_sync[AW:AW-1], rptr_sync[AW-2:0]});
 
   always_ff @(posedge wclk or negedge wrst_n) begin
     if (!wrst_n) begin
@@ -54,6 +54,6 @@ module wptr_full #(
   end
 
   assign waddr  = wbin[AW-1:0];
-  assign wcount = wbin - gray2bin(wq2_rptr);
+  assign wcount = wbin - gray2bin(rptr_sync);
 
 endmodule

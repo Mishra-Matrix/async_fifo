@@ -46,8 +46,8 @@ module async_fifo #(
   //---------------------------------------------------------------------------
   logic [AW-1:0] waddr, raddr;
   logic [AW:0]   wptr, rptr;          // Gray pointers (source domains)
-  logic [AW:0]   wq2_rptr;            // read pointer synchronized to wclk
-  logic [AW:0]   rq2_wptr;            // write pointer synchronized to rclk
+  logic [AW:0]   rptr_sync;           // read pointer synchronized to wclk
+  logic [AW:0]   wptr_sync;           // write pointer synchronized to rclk
   logic          wen, ren;
 
   assign wen = wr_en & ~full;
@@ -77,39 +77,39 @@ module async_fifo #(
     .clk   (wclk),
     .rst_n (wrst_n),
     .d     (rptr),
-    .q     (wq2_rptr)
+    .q     (rptr_sync)
   );
 
   sync_2ff #(.WIDTH(AW + 1)) u_sync_w2r (
     .clk   (rclk),
     .rst_n (rrst_n),
     .d     (wptr),
-    .q     (rq2_wptr)
+    .q     (wptr_sync)
   );
 
   //---------------------------------------------------------------------------
   // Pointer and flag logic
   //---------------------------------------------------------------------------
   wptr_full #(.AW(AW)) u_wptr_full (
-    .wclk     (wclk),
-    .wrst_n   (wrst_n),
-    .winc     (wr_en),
-    .wq2_rptr (wq2_rptr),
-    .wfull    (full),
-    .waddr    (waddr),
-    .wptr     (wptr),
-    .wcount   (wr_count)
+    .wclk      (wclk),
+    .wrst_n    (wrst_n),
+    .winc      (wr_en),
+    .rptr_sync (rptr_sync),
+    .wfull     (full),
+    .waddr     (waddr),
+    .wptr      (wptr),
+    .wcount    (wr_count)
   );
 
   rptr_empty #(.AW(AW)) u_rptr_empty (
-    .rclk     (rclk),
-    .rrst_n   (rrst_n),
-    .rinc     (rd_en),
-    .rq2_wptr (rq2_wptr),
-    .rempty   (empty),
-    .raddr    (raddr),
-    .rptr     (rptr),
-    .rcount   (rd_count)
+    .rclk      (rclk),
+    .rrst_n    (rrst_n),
+    .rinc      (rd_en),
+    .wptr_sync (wptr_sync),
+    .rempty    (empty),
+    .raddr     (raddr),
+    .rptr      (rptr),
+    .rcount    (rd_count)
   );
 
   //---------------------------------------------------------------------------
